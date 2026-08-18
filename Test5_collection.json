@@ -1,0 +1,507 @@
+{
+  "info": {
+    "_postman_id": "c5c528e1-f04e-4ef8-b63f-56e7238d3ff9",
+    "name": "Test5",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57088781",
+    "_collection_link": "https://go.postman.co/collection/57088781-c5c528e1-f04e-4ef8-b63f-56e7238d3ff9?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Creer Client",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.collectionVariables.set(\"token\",pm.response.json().token)",
+              "    pm.collectionVariables.set(\"my-id\",pm.response.json().user.id)",
+              "});",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomComplet\": \"Marie Martin\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"motdepasse123\",\n  \"telephone\": \"{{$randomPhoneNumber}}\",\n  \"fcm_token\": \"fcm_xxx\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}/api/v1/register/client",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "register",
+            "client"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Rechercher user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Rechercher user\", function () {",
+              "",
+              "    let users = pm.response.json().data;",
+              "    let lettre = pm.collectionVariables.get(\"lettre\").toLowerCase();",
+              "",
+              "    //les users avec la lettre recherchee",
+              "    let resultat = users.filter(user => user.nomComplet.toLowerCase().includes(lettre));",
+              "",
+              "    // Vérifier que tous les utilisateurs trouvés contiennent la lettre",
+              "    resultat.forEach(user => {",
+              "        pm.expect(user.nomComplet.toLowerCase()).to.include(lettre);",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "",
+              "    let alphabet = \"abcdefghijklmnopqrstABCDEFGHIJKLMNOPQRSTUVWXYZ\";",
+              "    let random = Math.floor(Math.random()*alphabet.length)",
+              "    let lettre = alphabet.charAt(random);",
+              "    pm.collectionVariables.set(\"lettre\",lettre)",
+              "    pm.collectionVariables.set(\"page\",1)"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": ""
+        },
+        "url": {
+          "raw": "{{url}}/api/v1/users/search",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "users",
+            "search"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "selectionner deux user random",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"choisir 2 users\", function () {",
+              "    let users = pm.response.json().data",
+              "    let myid = pm.collectionVariables.get(\"my-id\")",
+              "",
+              "     let unfollowedUsers = users.filter(user =>",
+              "        user.is_followed === false && user.id != myid",
+              "    );",
+              "",
+              "    // user 1",
+              "    let index1 = Math.floor(Math.random() * unfollowedUsers.length);",
+              "    pm.collectionVariables.set(\"user_id_1\", unfollowedUsers[index1].id);",
+              "",
+              "    // user 2",
+              "    let index2 = Math.floor(Math.random() * unfollowedUsers.length);",
+              "",
+              "    while (index2 === index1) {",
+              "        index2 = Math.floor(Math.random() * unfollowedUsers.length);",
+              "    }",
+              "",
+              "    pm.collectionVariables.set(\"user_id_2\", unfollowedUsers[index2].id);",
+              "});",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": ""
+        },
+        "url": {
+          "raw": "{{url}}/api/v1/users/search",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "users",
+            "search"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ajouter Abonne 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://preprod.thrundrz.fr/backendpublic/public/api/v1/users/{{user_id_1}}/abonnes?page={{page}}",
+          "protocol": "https",
+          "host": [
+            "preprod",
+            "thrundrz",
+            "fr"
+          ],
+          "path": [
+            "backendpublic",
+            "public",
+            "api",
+            "v1",
+            "users",
+            "{{user_id_1}}",
+            "abonnes"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "{{page}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ajouter Abonne 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://preprod.thrundrz.fr/backendpublic/public/api/v1/users/{{user_id_2}}/abonnes?page={{page}}",
+          "protocol": "https",
+          "host": [
+            "preprod",
+            "thrundrz",
+            "fr"
+          ],
+          "path": [
+            "backendpublic",
+            "public",
+            "api",
+            "v1",
+            "users",
+            "{{user_id_2}}",
+            "abonnes"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "{{page}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "bloquer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motif\": \"Comportement inapproprié\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}/api/v1/users/{{user_id_1}}/bloquer",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "users",
+            "{{user_id_1}}",
+            "bloquer"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "user_id_1",
+      "value": ""
+    },
+    {
+      "key": "user_id_2",
+      "value": ""
+    },
+    {
+      "key": "my-id",
+      "value": ""
+    },
+    {
+      "key": "lettre",
+      "value": ""
+    },
+    {
+      "key": "page",
+      "value": ""
+    }
+  ]
+}
